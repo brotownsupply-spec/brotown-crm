@@ -1,0 +1,984 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Brotown Supply — CRM</title>
+<style>
+:root {
+  color-scheme: light;
+  --brand: #111827;
+  --accent: #f97316;
+  --accent2: #fb923c;
+  --primary: #1d4ed8;
+  --primary-h: #1e40af;
+  --success: #059669;
+  --warning: #d97706;
+  --danger: #dc2626;
+  --g50:#f9fafb;--g100:#f3f4f6;--g200:#e5e7eb;--g300:#d1d5db;
+  --g400:#9ca3af;--g500:#6b7280;--g600:#4b5563;--g700:#374151;
+  --g800:#1f2937;--g900:#111827;
+  --sw:230px;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--g50);color:var(--g800);display:flex;height:100vh;overflow:hidden;}
+
+/* SIDEBAR */
+#sidebar{width:var(--sw);background:var(--g900);display:flex;flex-direction:column;flex-shrink:0;}
+.sb-logo{padding:18px 16px;border-bottom:1px solid rgba(255,255,255,0.08);}
+.sb-logo .brand{font-size:15px;font-weight:800;color:#fff;letter-spacing:-0.3px;}
+.sb-logo .sub{font-size:11px;color:var(--g500);margin-top:2px;}
+.sb-nav{flex:1;padding:10px 0;overflow-y:auto;}
+.sb-section{font-size:10px;font-weight:700;color:var(--g600);text-transform:uppercase;letter-spacing:0.1em;padding:12px 16px 4px;}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 16px;font-size:13px;cursor:pointer;color:var(--g400);transition:all 0.1s;border-radius:0;}
+.nav-item:hover{background:rgba(255,255,255,0.06);color:#fff;}
+.nav-item.active{background:rgba(249,115,22,0.15);color:var(--accent);font-weight:600;}
+.nav-item svg{width:16px;height:16px;flex-shrink:0;}
+.nav-badge{margin-left:auto;background:var(--danger);color:#fff;font-size:10px;font-weight:700;border-radius:10px;padding:1px 6px;}
+.sb-footer{padding:12px 16px;border-top:1px solid rgba(255,255,255,0.08);}
+.sb-footer .version{font-size:11px;color:var(--g600);}
+
+/* MAIN */
+#main{flex:1;display:flex;flex-direction:column;overflow:hidden;min-width:0;}
+.topbar{background:#fff;border-bottom:1px solid var(--g200);padding:0 24px;display:flex;align-items:center;gap:12px;height:56px;flex-shrink:0;}
+.topbar h2{font-size:17px;font-weight:700;flex:1;color:var(--g900);}
+.content{flex:1;overflow-y:auto;padding:24px;}
+
+/* BUTTONS */
+.btn{padding:7px 14px;border-radius:6px;font-size:13px;font-weight:500;cursor:pointer;border:none;display:inline-flex;align-items:center;gap:6px;transition:all 0.1s;white-space:nowrap;}
+.btn-primary{background:var(--accent);color:#fff;}
+.btn-primary:hover{background:var(--accent2);}
+.btn-blue{background:var(--primary);color:#fff;}
+.btn-blue:hover{background:var(--primary-h);}
+.btn-outline{background:#fff;color:var(--g700);border:1px solid var(--g300);}
+.btn-outline:hover{background:var(--g50);}
+.btn-sm{padding:4px 10px;font-size:12px;}
+.btn-xs{padding:2px 8px;font-size:11px;}
+.btn-danger{background:#fef2f2;color:var(--danger);border:1px solid #fecaca;}
+.btn-danger:hover{background:#fee2e2;}
+.btn-ghost{background:none;border:none;color:var(--g500);cursor:pointer;font-size:13px;}
+.btn-ghost:hover{color:var(--g800);}
+
+/* SEARCH */
+.search-bar{position:relative;display:flex;align-items:center;}
+.search-bar svg{position:absolute;left:10px;width:14px;height:14px;color:var(--g400);}
+.search-bar input{padding:7px 12px 7px 32px;border:1px solid var(--g300);border-radius:6px;font-size:13px;width:220px;background:#fff;color:var(--g800);}
+.search-bar input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(249,115,22,0.15);}
+
+/* STATS */
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px;}
+.stat-card{background:#fff;border:1px solid var(--g200);border-radius:10px;padding:16px 20px;position:relative;overflow:hidden;}
+.stat-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--accent);}
+.stat-card .s-label{font-size:11px;color:var(--g500);font-weight:600;text-transform:uppercase;letter-spacing:0.05em;}
+.stat-card .s-val{font-size:26px;font-weight:800;margin-top:4px;color:var(--g900);}
+.stat-card .s-sub{font-size:12px;color:var(--g500);margin-top:2px;}
+
+/* TABLE */
+.table-wrap{background:#fff;border:1px solid var(--g200);border-radius:10px;overflow:hidden;}
+table{width:100%;border-collapse:collapse;}
+thead{background:var(--g50);}
+th{padding:10px 16px;text-align:left;font-size:11px;font-weight:700;color:var(--g500);text-transform:uppercase;letter-spacing:0.05em;border-bottom:1px solid var(--g200);}
+td{padding:11px 16px;font-size:13px;border-bottom:1px solid var(--g100);vertical-align:middle;}
+tr:last-child td{border-bottom:none;}
+tr:hover td{background:var(--g50);}
+.empty-row td{text-align:center;color:var(--g400);padding:48px;font-size:13px;}
+
+/* BADGES */
+.badge{display:inline-flex;align-items:center;padding:2px 8px;border-radius:12px;font-size:11px;font-weight:600;}
+.b-blue{background:#dbeafe;color:#1e40af;}
+.b-green{background:#d1fae5;color:#065f46;}
+.b-yellow{background:#fef3c7;color:#92400e;}
+.b-red{background:#fee2e2;color:#991b1b;}
+.b-gray{background:var(--g100);color:var(--g600);}
+.b-purple{background:#ede9fe;color:#5b21b6;}
+.b-orange{background:#ffedd5;color:#9a3412;}
+.b-teal{background:#ccfbf1;color:#0f766e;}
+.b-pink{background:#fce7f3;color:#9d174d;}
+
+/* PIPELINE */
+.pipeline{display:flex;gap:14px;overflow-x:auto;padding-bottom:12px;min-height:200px;}
+.pipe-col{background:var(--g100);border-radius:10px;min-width:200px;flex-shrink:0;padding:12px;}
+.pipe-col-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
+.pipe-col-title{font-size:12px;font-weight:700;color:var(--g700);text-transform:uppercase;letter-spacing:0.04em;}
+.pipe-col-count{font-size:11px;background:#fff;border:1px solid var(--g200);border-radius:10px;padding:1px 7px;color:var(--g500);}
+.pipe-card{background:#fff;border:1px solid var(--g200);border-radius:8px;padding:10px 12px;margin-bottom:8px;cursor:pointer;transition:box-shadow 0.15s,border-color 0.15s;}
+.pipe-card:hover{box-shadow:0 4px 12px rgba(0,0,0,0.1);border-color:var(--g300);}
+.pipe-card-title{font-size:13px;font-weight:600;color:var(--g800);margin-bottom:3px;}
+.pipe-card-co{font-size:12px;color:var(--g500);margin-bottom:6px;}
+.pipe-card-val{font-size:13px;font-weight:700;color:var(--accent);}
+.pipe-card-meta{font-size:11px;color:var(--g400);margin-top:4px;}
+
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.5);display:flex;align-items:center;justify-content:center;z-index:1000;}
+.modal{background:#fff;border-radius:12px;padding:24px;width:560px;max-width:95vw;max-height:92vh;overflow-y:auto;box-shadow:0 25px 60px rgba(0,0,0,0.25);}
+.modal-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;}
+.modal-header h3{font-size:16px;font-weight:700;}
+.modal-close{background:none;border:none;cursor:pointer;color:var(--g400);font-size:18px;padding:2px 6px;border-radius:4px;}
+.modal-close:hover{background:var(--g100);color:var(--g700);}
+.form-group{margin-bottom:14px;}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.form-row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;}
+label{display:block;font-size:12px;font-weight:600;color:var(--g600);margin-bottom:4px;}
+input,select,textarea{width:100%;padding:8px 10px;border:1px solid var(--g300);border-radius:6px;font-size:13px;color:var(--g800);background:#fff;}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(249,115,22,0.12);}
+textarea{resize:vertical;min-height:70px;}
+.modal-footer{display:flex;justify-content:flex-end;gap:10px;margin-top:20px;padding-top:16px;border-top:1px solid var(--g100);}
+.section-divider{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--g400);margin:18px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--g100);}
+
+/* DETAIL PANEL */
+.detail-panel{position:fixed;right:0;top:0;bottom:0;width:440px;background:#fff;border-left:1px solid var(--g200);box-shadow:-6px 0 24px rgba(0,0,0,0.1);z-index:500;display:flex;flex-direction:column;transform:translateX(100%);transition:transform 0.25s ease;}
+.detail-panel.open{transform:translateX(0);}
+.dp-header{padding:16px 20px;border-bottom:1px solid var(--g200);display:flex;align-items:center;gap:12px;background:var(--g50);}
+.dp-header h3{flex:1;font-size:15px;font-weight:700;color:var(--g900);}
+.dp-body{flex:1;overflow-y:auto;padding:20px;}
+.dp-section{margin-bottom:20px;}
+.dp-section-title{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:0.1em;color:var(--g400);margin-bottom:10px;padding-bottom:6px;border-bottom:1px solid var(--g100);}
+.dp-field{display:flex;gap:8px;margin-bottom:7px;align-items:flex-start;}
+.dp-field .fl{font-size:12px;color:var(--g400);width:110px;flex-shrink:0;padding-top:1px;}
+.dp-field .fv{font-size:13px;color:var(--g800);flex:1;}
+.dp-actions{padding:12px 20px;border-top:1px solid var(--g200);display:flex;gap:8px;flex-wrap:wrap;background:var(--g50);}
+
+/* ACTIVITY */
+.act-feed{display:flex;flex-direction:column;gap:0;}
+.act-item{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--g100);}
+.act-item:last-child{border-bottom:none;}
+.act-icon{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;}
+.act-content{flex:1;}
+.act-text{font-size:13px;color:var(--g700);}
+.act-meta{font-size:11px;color:var(--g400);margin-top:2px;}
+
+/* TASKS */
+.task-item{display:flex;align-items:flex-start;gap:10px;padding:11px 0;border-bottom:1px solid var(--g100);}
+.task-item:last-child{border-bottom:none;}
+.task-check input[type=checkbox]{width:15px;height:15px;cursor:pointer;margin-top:2px;accent-color:var(--accent);}
+.task-body{flex:1;}
+.task-title{font-size:13px;font-weight:500;color:var(--g800);}
+.task-title.done{text-decoration:line-through;color:var(--g400);}
+.task-meta{font-size:12px;color:var(--g500);margin-top:3px;}
+.task-meta.overdue{color:var(--danger);font-weight:500;}
+.pdot{width:8px;height:8px;border-radius:50%;margin-top:4px;flex-shrink:0;}
+.ph{background:var(--danger);} .pm{background:var(--warning);} .pl{background:var(--success);}
+
+/* DASH */
+.dash-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;}
+.dash-card{background:#fff;border:1px solid var(--g200);border-radius:10px;padding:16px 20px;}
+.dash-card-title{font-size:13px;font-weight:700;color:var(--g700);margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;}
+
+/* MISC */
+.link{color:var(--primary);cursor:pointer;font-weight:500;}
+.link:hover{text-decoration:underline;}
+.avatar{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;flex-shrink:0;color:#fff;}
+.actions{display:flex;gap:6px;flex-wrap:wrap;}
+.filter-tabs{display:flex;gap:4px;}
+.filter-tab{padding:5px 12px;border-radius:6px;font-size:12px;font-weight:500;cursor:pointer;border:1px solid var(--g200);background:#fff;color:var(--g600);}
+.filter-tab.active{background:var(--accent);color:#fff;border-color:var(--accent);}
+.no-data{text-align:center;padding:60px 20px;color:var(--g400);}
+.no-data .nd-icon{font-size:40px;margin-bottom:12px;}
+.no-data p{font-size:14px;}
+.order-items-table{width:100%;border-collapse:collapse;font-size:12px;margin-top:8px;}
+.order-items-table th{background:var(--g50);padding:6px 8px;text-align:left;font-weight:600;color:var(--g500);font-size:11px;border:1px solid var(--g200);}
+.order-items-table td{padding:6px 8px;border:1px solid var(--g200);}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside id="sidebar">
+  <div class="sb-logo">
+    <div class="brand">BROTOWN SUPPLY</div>
+    <div class="sub">Blank Apparel · NZ Market</div>
+  </div>
+  <nav class="sb-nav">
+    <div class="nav-item active" onclick="nav('dashboard')" data-page="dashboard">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+      Dashboard
+    </div>
+
+    <div class="sb-section">Sales</div>
+    <div class="nav-item" onclick="nav('leads')" data-page="leads">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="23" y1="11" x2="17" y2="11"/><line x1="20" y1="8" x2="20" y2="14"/></svg>
+      Leads
+    </div>
+    <div class="nav-item" onclick="nav('accounts')" data-page="accounts">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      Accounts
+    </div>
+    <div class="nav-item" onclick="nav('contacts')" data-page="contacts">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
+      Contacts
+    </div>
+    <div class="nav-item" onclick="nav('orders')" data-page="orders">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>
+      Orders / Quotes
+    </div>
+
+    <div class="sb-section">Catalogue</div>
+    <div class="nav-item" onclick="nav('products')" data-page="products">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v2"/></svg>
+      Products
+    </div>
+
+    <div class="sb-section">Workspace</div>
+    <div class="nav-item" onclick="nav('tasks')" data-page="tasks">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
+      Tasks
+      <span class="nav-badge" id="tasks-badge" style="display:none">0</span>
+    </div>
+    <div class="nav-item" onclick="nav('activity')" data-page="activity">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+      Activity Log
+    </div>
+  </nav>
+  <div class="sb-footer"><div class="version">Brotown CRM v1.0</div></div>
+</aside>
+
+<!-- MAIN -->
+<main id="main">
+  <div class="topbar">
+    <h2 id="page-title">Dashboard</h2>
+    <div id="topbar-actions" style="display:flex;gap:10px;align-items:center;"></div>
+  </div>
+  <div class="content" id="content"></div>
+</main>
+
+<!-- DETAIL PANEL -->
+<div class="detail-panel" id="dp">
+  <div class="dp-header">
+    <h3 id="dp-title">Details</h3>
+    <button class="btn btn-outline btn-sm" onclick="closeDP()">✕</button>
+  </div>
+  <div class="dp-body" id="dp-body"></div>
+  <div class="dp-actions" id="dp-actions"></div>
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal" style="display:none" onclick="closeModal(event)">
+  <div class="modal" id="modal-inner"></div>
+</div>
+
+<script>
+// ============================================================
+// DATA
+// ============================================================
+const K={accounts:'bt_acc',contacts:'bt_ct',leads:'bt_ld',orders:'bt_ord',products:'bt_prod',activities:'bt_act',tasks:'bt_tsk'};
+function load(k){try{return JSON.parse(localStorage.getItem(K[k])||'[]');}catch{return[];}}
+function save(k,v){localStorage.setItem(K[k],JSON.stringify(v));}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6);}
+function today(){return new Date().toISOString().split('T')[0];}
+function fmt(iso){if(!iso)return '—';const d=new Date(iso.includes('T')?iso:iso+'T12:00:00');return d.toLocaleDateString('en-NZ',{day:'numeric',month:'short',year:'numeric'});}
+function nzd(n){return 'NZ$'+Number(n||0).toLocaleString('en-NZ',{minimumFractionDigits:0,maximumFractionDigits:0});}
+function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function avatarColor(name){const c=['#1d4ed8','#059669','#d97706','#7c3aed','#0369a1','#b45309','#be185d','#0f766e'];let h=0;for(const ch of (name||'?'))h=(h*31+ch.charCodeAt(0))%c.length;return c[h];}
+function initials(name){return (name||'?').split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();}
+
+// ORDER STATUS CONFIG
+const ORDER_STAGES=['Quote','Confirmed','In Production','Ready to Ship','Dispatched','Delivered','Cancelled'];
+const LEAD_STAGES=['New','Contacted','Qualified','Proposal Sent','Won','Lost'];
+const DECORATION=['Blank (no decoration)','Screen Print','Digital Print (DTG)','Embroidery','Heat Transfer','Cut & Sew Custom'];
+const ACCOUNT_TYPES=['Retailer','Brand / Label','Sports Team','Corporate','School / Uni','Event Organiser','Individual Reseller','Other'];
+const LEAD_SOURCES=['Instagram / DM','Website Inquiry','Referral','Trade Show','Cold Outreach','Google','Other'];
+const PRODUCT_CATS=['T-Shirt','Hoodie','Sweatshirt','Singlet / Tank','Polo','Jacket / Fleece','Cap / Hat','Tote Bag','Shorts','Joggers','Socks','Other'];
+
+function stageBadge(s){
+  const m={'Quote':'b-gray','Confirmed':'b-blue','In Production':'b-purple','Ready to Ship':'b-teal','Dispatched':'b-orange','Delivered':'b-green','Cancelled':'b-red',
+    'New':'b-gray','Contacted':'b-blue','Qualified':'b-yellow','Proposal Sent':'b-purple','Won':'b-green','Lost':'b-red'};
+  return m[s]||'b-gray';
+}
+function actIcon(t){return {call:'📞',email:'✉️',meeting:'🤝',note:'📝',sample:'🎽',other:'📌'}[t]||'📌';}
+
+// SEED
+function seedIfEmpty(){
+  if(load('accounts').length) return;
+  const acc=[
+    {id:uid(),name:'NKODA Store',type:'Retailer',email:'buy@nkoda.co.nz',phone:'021 234 5678',city:'Auckland',website:'nkoda.co.nz',tier:'Gold',notes:'Main Auckland retailer partner',createdAt:today()},
+    {id:uid(),name:'West Coast Customs',type:'Brand / Label',email:'hello@westcoastcustoms.nz',phone:'022 345 6789',city:'Wellington',website:'',tier:'Silver',notes:'Emerging streetwear brand, loves heavyweight blanks',createdAt:today()},
+    {id:uid(),name:'All Blacks Alumni Club',type:'Sports Team',email:'gear@alumni.nz',phone:'09 555 0123',city:'Auckland',website:'',tier:'Standard',notes:'Annual kit order',createdAt:today()},
+  ];
+  save('accounts',acc);
+  const cts=[
+    {id:uid(),accountId:acc[0].id,name:'Mia Tran',email:'mia@nkoda.co.nz',phone:'021 234 5678',role:'Buyer',notes:'',isPrimary:true,createdAt:today()},
+    {id:uid(),accountId:acc[1].id,name:'Jason Ngata',email:'jason@westcoastcustoms.nz',phone:'022 345 6789',role:'Owner',notes:'DM on Instagram too: @jasonngata',isPrimary:true,createdAt:today()},
+    {id:uid(),accountId:acc[2].id,name:'Rangi Parata',email:'rangi@alumni.nz',phone:'021 987 6543',role:'Events Coordinator',notes:'',isPrimary:true,createdAt:today()},
+  ];
+  save('contacts',cts);
+  const prods=[
+    {id:uid(),name:'AS Colour 5001 Staple Tee',brand:'AS Colour',styleCode:'5001',category:'T-Shirt',description:'180gsm 100% cotton. NZ\'s most popular blank.',colors:'White, Black, Bone, Dusty Blue, Pacific, Forest',sizes:'XS-3XL',wholesalePrice:'12.50',rrp:'35',moq:'12',active:true,createdAt:today()},
+    {id:uid(),name:'AS Colour 4101 Supply Hood',brand:'AS Colour',styleCode:'4101',category:'Hoodie',description:'380gsm fleece. Pre-shrunk.',colors:'White, Black, Charcoal, Bone, Navy',sizes:'XS-2XL',wholesalePrice:'45.00',rrp:'110',moq:'6',active:true,createdAt:today()},
+    {id:uid(),name:'Gildan 5000 Heavy Cotton Tee',brand:'Gildan',styleCode:'G5000',category:'T-Shirt',description:'185gsm. Great entry-level blank.',colors:'White, Black, Navy, Red, Royal, Forest',sizes:'S-3XL',wholesalePrice:'6.50',rrp:'20',moq:'24',active:true,createdAt:today()},
+    {id:uid(),name:'AS Colour 3101 Training Singlet',brand:'AS Colour',styleCode:'3101',category:'Singlet / Tank',description:'Lightweight 140gsm singlet.',colors:'White, Black, Navy',sizes:'XS-2XL',wholesalePrice:'14.00',rrp:'38',moq:'12',active:true,createdAt:today()},
+  ];
+  save('products',prods);
+  const ords=[
+    {id:uid(),accountId:acc[0].id,contactId:cts[0].id,orderNumber:'BT-0001',status:'Delivered',decoration:'Blank (no decoration)',items:[{product:'AS Colour 5001 Staple Tee',color:'White',sizes:'S×24, M×36, L×24, XL×12',qty:96,unitPrice:'12.50'}],total:'1200',notes:'',printNotes:'',requiredDate:'',createdAt:today()},
+    {id:uid(),accountId:acc[1].id,contactId:cts[1].id,orderNumber:'BT-0002',status:'In Production',decoration:'Screen Print',items:[{product:'AS Colour 4101 Supply Hood',color:'Black',sizes:'S×6, M×12, L×12, XL×6',qty:36,unitPrice:'45.00'}],total:'1620',notes:'2 colour chest print',printNotes:'Front: 2-colour chest logo. Back: URL. Artwork provided.',requiredDate:'2026-07-10',createdAt:today()},
+    {id:uid(),accountId:acc[2].id,contactId:cts[2].id,orderNumber:'BT-0003',status:'Quote',decoration:'Embroidery',items:[{product:'AS Colour 5001 Staple Tee',color:'Navy',sizes:'S×10, M×20, L×20, XL×10',qty:60,unitPrice:'12.50'}],total:'750',notes:'Waiting on logo files from client',printNotes:'Left chest embroidery — club crest. Awaiting artwork.',requiredDate:'2026-08-15',createdAt:today()},
+  ];
+  save('orders',ords);
+  const now=new Date().toISOString();
+  save('leads',[
+    {id:uid(),name:'Taine Morris',company:'Kickback Streetwear',email:'taine@kickback.nz',phone:'021 111 2233',source:'Instagram / DM',status:'Contacted',value:'2000',notes:'Interested in bulk hoodies for summer drop',createdAt:today()},
+    {id:uid(),name:'Sophie Park',company:'Auckland Uni Rowing Club',email:'sophie.park@auckland.ac.nz',phone:'',source:'Website Inquiry',status:'New',value:'800',notes:'Needs uniform singlets for 2026 season',createdAt:today()},
+  ]);
+  save('activities',[
+    {id:uid(),type:'call',relatedId:cts[0].id,relatedType:'contact',relatedName:'Mia Tran',description:'Discussed restock quantities for Q3. Mia keen on new dusty blue colourway.',date:now},
+    {id:uid(),type:'email',relatedId:cts[1].id,relatedType:'contact',relatedName:'Jason Ngata',description:'Sent hoodie proof for BT-0002. Waiting on approval before going to print.',date:now},
+    {id:uid(),type:'meeting',relatedId:cts[2].id,relatedType:'contact',relatedName:'Rangi Parata',description:'Zoom call — confirmed embroidery spec for club tees. Artwork still needed.',date:now},
+  ]);
+  const d3=new Date(); d3.setDate(d3.getDate()+3);
+  const d7=new Date(); d7.setDate(d7.getDate()+7);
+  save('tasks',[
+    {id:uid(),relatedId:cts[1].id,relatedType:'contact',relatedName:'Jason Ngata',title:'Chase print approval for BT-0002',dueDate:today(),priority:'high',completed:false,createdAt:today()},
+    {id:uid(),relatedId:cts[2].id,relatedType:'contact',relatedName:'Rangi Parata',title:'Request embroidery artwork files',dueDate:d3.toISOString().split('T')[0],priority:'high',completed:false,createdAt:today()},
+    {id:uid(),relatedId:'',relatedType:'',relatedName:'',title:'Update AS Colour price list for July',dueDate:d7.toISOString().split('T')[0],priority:'medium',completed:false,createdAt:today()},
+  ]);
+}
+
+// ============================================================
+// NAV
+// ============================================================
+let currentPage='dashboard';
+function nav(page){
+  currentPage=page;
+  document.querySelectorAll('.nav-item').forEach(el=>el.classList.toggle('active',el.dataset.page===page));
+  const titles={dashboard:'Dashboard',leads:'Leads',accounts:'Accounts',contacts:'Contacts',orders:'Orders & Quotes',products:'Products Catalogue',tasks:'Tasks',activity:'Activity Log'};
+  document.getElementById('page-title').textContent=titles[page]||page;
+  closeDP();render(page);
+}
+function render(page){
+  const ac=document.getElementById('topbar-actions'),ct=document.getElementById('content');
+  ac.innerHTML='';
+  if(page==='dashboard') renderDashboard(ct);
+  else if(page==='leads') renderLeads(ct,ac);
+  else if(page==='accounts') renderAccounts(ct,ac);
+  else if(page==='contacts') renderContacts(ct,ac);
+  else if(page==='orders') renderOrders(ct,ac);
+  else if(page==='products') renderProducts(ct,ac);
+  else if(page==='tasks') renderTasks(ct,ac);
+  else if(page==='activity') renderActivity(ct,ac);
+  updateBadge();
+}
+function updateBadge(){
+  const n=load('tasks').filter(t=>!t.completed).length;
+  const b=document.getElementById('tasks-badge');
+  b.textContent=n;b.style.display=n>0?'':'none';
+}
+
+// ============================================================
+// DASHBOARD
+// ============================================================
+function renderDashboard(el){
+  const acc=load('accounts'),cts=load('contacts'),leads=load('leads'),orders=load('orders'),tasks=load('tasks'),acts=load('activities');
+  const openOrds=orders.filter(o=>!['Delivered','Cancelled'].includes(o.status));
+  const totalPipe=openOrds.reduce((s,o)=>s+Number(o.total||0),0);
+  const delivered=orders.filter(o=>o.status==='Delivered');
+  const revenue=delivered.reduce((s,o)=>s+Number(o.total||0),0);
+  const openTasks=tasks.filter(t=>!t.completed);
+  const overdue=openTasks.filter(t=>t.dueDate&&t.dueDate<today());
+  const recent=[...acts].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,5);
+  const upcoming=openTasks.sort((a,b)=>(a.dueDate||'').localeCompare(b.dueDate||'')).slice(0,5);
+  el.innerHTML=`
+  <div class="stats-grid">
+    <div class="stat-card"><div class="s-label">Accounts</div><div class="s-val">${acc.length}</div><div class="s-sub">Active customers</div></div>
+    <div class="stat-card"><div class="s-label">Open Orders</div><div class="s-val">${openOrds.length}</div><div class="s-sub">${nzd(totalPipe)} in pipeline</div></div>
+    <div class="stat-card"><div class="s-label">Revenue</div><div class="s-val">${nzd(revenue)}</div><div class="s-sub">${delivered.length} delivered orders</div></div>
+    <div class="stat-card"><div class="s-label">Open Tasks</div><div class="s-val">${openTasks.length}</div><div class="s-sub" style="color:${overdue.length?'var(--danger)':'var(--g500)'}">${overdue.length} overdue</div></div>
+  </div>
+  <div class="dash-grid">
+    <div class="dash-card">
+      <div class="dash-card-title">Orders by Status <button class="btn btn-outline btn-sm" onclick="nav('orders')">View all</button></div>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        ${ORDER_STAGES.filter(s=>s!=='Cancelled').map(s=>{
+          const c=orders.filter(o=>o.status===s).length;
+          const v=orders.filter(o=>o.status===s).reduce((x,o)=>x+Number(o.total||0),0);
+          return `<div style="display:flex;align-items:center;gap:10px">
+            <span class="badge ${stageBadge(s)}" style="min-width:110px;justify-content:center">${s}</span>
+            <div style="flex:1;background:var(--g100);border-radius:4px;height:6px;overflow:hidden"><div style="height:100%;background:var(--accent);border-radius:4px;width:${Math.min(100,c*25)}%"></div></div>
+            <span style="font-size:12px;color:var(--g500);min-width:28px;text-align:right">${c}</span>
+            <span style="font-size:12px;font-weight:600;color:var(--g700);min-width:70px;text-align:right">${v>0?nzd(v):''}</span>
+          </div>`;
+        }).join('')}
+      </div>
+    </div>
+    <div class="dash-card">
+      <div class="dash-card-title">Recent Activity <button class="btn btn-outline btn-sm" onclick="nav('activity')">View all</button></div>
+      <div class="act-feed">
+        ${recent.length===0?'<p style="font-size:13px;color:var(--g400)">No activity yet</p>':recent.map(a=>`
+        <div class="act-item">
+          <div class="act-icon" style="background:var(--g100)">${actIcon(a.type)}</div>
+          <div class="act-content"><div class="act-text">${esc(a.description)}</div><div class="act-meta">${esc(a.relatedName||'')} · ${fmt(a.date)}</div></div>
+        </div>`).join('')}
+      </div>
+    </div>
+    <div class="dash-card">
+      <div class="dash-card-title">Upcoming Tasks <button class="btn btn-outline btn-sm" onclick="nav('tasks')">View all</button></div>
+      ${upcoming.length===0?'<p style="font-size:13px;color:var(--g400)">All clear!</p>':upcoming.map(t=>{
+        const od=t.dueDate&&t.dueDate<today();
+        return `<div class="task-item">
+          <div class="pdot p${t.priority[0]}"></div>
+          <div class="task-body"><div class="task-title">${esc(t.title)}</div><div class="task-meta ${od?'overdue':''}">${t.relatedName?esc(t.relatedName)+' · ':''}${t.dueDate?fmt(t.dueDate):'No date'}${od?' — Overdue':''}</div></div>
+        </div>`;
+      }).join('')}
+    </div>
+    <div class="dash-card">
+      <div class="dash-card-title">Leads Pipeline <button class="btn btn-outline btn-sm" onclick="nav('leads')">View all</button></div>
+      ${LEAD_STAGES.map(s=>{
+        const ldList=load('leads').filter(l=>l.status===s);
+        const v=ldList.reduce((x,l)=>x+Number(l.value||0),0);
+        return `<div style="display:flex;align-items:center;gap:10px;margin-bottom:6px">
+          <span class="badge ${stageBadge(s)}" style="min-width:110px;justify-content:center">${s}</span>
+          <span style="font-size:12px;color:var(--g600)">${ldList.length} lead${ldList.length!==1?'s':''}</span>
+          ${v>0?`<span style="font-size:12px;font-weight:600;color:var(--g700);margin-left:auto">${nzd(v)}</span>`:''}
+        </div>`;
+      }).join('')}
+    </div>
+  </div>`;
+}
+
+// ============================================================
+// LEADS
+// ============================================================
+let leadFilter='all';
+function renderLeads(el,ac){
+  ac.innerHTML=`<div class="filter-tabs">${['all',...LEAD_STAGES].map(s=>`<div class="filter-tab ${leadFilter===s?'active':''}" onclick="leadFilter='${s}';renderLeads(document.getElementById('content'),document.getElementById('topbar-actions'))">${s==='all'?'All':s}</div>`).join('')}</div>
+    <button class="btn btn-primary" onclick="openAddLead()">+ Add Lead</button>`;
+  let leads=load('leads');
+  if(leadFilter!=='all') leads=leads.filter(l=>l.status===leadFilter);
+  leads=[...leads].sort((a,b)=>b.createdAt.localeCompare(a.createdAt));
+  el.innerHTML=`<div class="table-wrap"><table>
+    <thead><tr><th>Name</th><th>Company</th><th>Source</th><th>Status</th><th>Est. Value</th><th>Notes</th><th>Actions</th></tr></thead>
+    <tbody>${leads.length===0?`<tr class="empty-row"><td colspan="7">No leads found</td></tr>`:leads.map(l=>`<tr>
+      <td><span class="link" onclick="openLeadDetail('${l.id}')">${esc(l.name)}</span></td>
+      <td>${esc(l.company||'—')}</td>
+      <td><span class="badge b-gray">${esc(l.source||'—')}</span></td>
+      <td><span class="badge ${stageBadge(l.status)}">${esc(l.status)}</span></td>
+      <td>${l.value?nzd(l.value):'—'}</td>
+      <td style="max-width:180px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--g500)">${esc(l.notes||'—')}</td>
+      <td><div class="actions">
+        <button class="btn btn-outline btn-sm" onclick="openEditLead('${l.id}')">Edit</button>
+        <button class="btn btn-blue btn-sm" onclick="convertLead('${l.id}')">Convert</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteLead('${l.id}')">×</button>
+      </div></td>
+    </tr>`).join('')}</tbody></table></div>`;
+}
+function openAddLead(){
+  showModal(`<div class="modal-header"><h3>New Lead</h3><button class="modal-close" onclick="closeModal()">✕</button></div>
+    <form onsubmit="saveLead(event)">
+      <div class="form-row"><div class="form-group"><label>Name *</label><input name="name" required></div><div class="form-group"><label>Company / Brand</label><input name="company"></div></div>
+      <div class="form-row"><div class="form-group"><label>Email</label><input name="email" type="email"></div><div class="form-group"><label>Phone</label><input name="phone"></div></div>
+      <div class="form-row"><div class="form-group"><label>Source</label><select name="source">${LEAD_SOURCES.map(s=>`<option>${s}</option>`).join('')}</select></div><div class="form-group"><label>Status</label><select name="status">${LEAD_STAGES.map(s=>`<option>${s}</option>`).join('')}</select></div></div>
+      <div class="form-group"><label>Estimated Value (NZ$)</label><input name="value" type="number" min="0" placeholder="0"></div>
+      <div class="form-group"><label>Notes</label><textarea name="notes" placeholder="What are they after?"></textarea></div>
+      <div class="modal-footer"><button type="button" class="btn btn-outline" onclick="closeModal()">Cancel</button><button type="submit" class="btn btn-primary">Save Lead</button></div>
+    </form>`);
+}
+function saveLead(e,id){
+  e.preventDefault();const obj=Object.fromEntries(new FormData(e.target));
+  const list=load('leads');
+  if(id){const i=list.findIndex(l=>l.id===id);if(i>-1)list[i]={...list[i],...obj};}
+  else list.push({id:uid(),...obj,createdAt:today()});
+  save('leads',list);closeModal();render(currentPage);
+}
+function openEditLead(id){
+  const l=load('leads').find(x=>x.id===id);if(!l)return;
+  showModal(`<div class="modal-header"><h3>Edit Lead</h3><button class="modal-close" onclick="closeModal()">✕</button></div>
+    <form onsubmit="saveLead(event,'${id}')">
+      <div class="form-row"><div class="form-group"><label>Name *</label><input name="name" value="${esc(l.name)}" required></div><div class="form-group"><label>Company</label><input name="company" value="${esc(l.company||'')}"></div></div>
+      <div class="form-row"><div class="form-group"><label>Email</label><input name="email" type="email" value="${esc(l.email||'')}"></div><div class="form-group"><label>Phone</label><input name="phone" value="${esc(l.phone||'')}"></div></div>
+      <div class="form-row"><div class="form-group"><label>Source</label><select name="source">${LEAD_SOURCES.map(s=>`<option${s===l.source?' selected':''}>${s}</option>`).join('')}</select></div><div class="form-group"><label>Status</label><select name="status">${LEAD_STAGES.map(s=>`<option${s===l.status?' selected':''}>${s}</option>`).join('')}</select></div></div>
+      <div class="form-group"><label>Estimated Value (NZ$)</label><input name="value" type="number" value="${esc(l.value||'')}"></div>
+      <div class="form-group"><label>Notes</label><textarea name="notes">${esc(l.notes||'')}</textarea></div>
+      <div class="modal-footer"><button type="button" class="btn btn-outline" onclick="closeModal()">Cancel</button><button type="submit" class="btn btn-primary">Save</button></div>
+    </form>`);
+}
+function deleteLead(id){if(!confirm('Delete lead?'))return;save('leads',load('leads').filter(l=>l.id!==id));render(currentPage);}
+function convertLead(id){
+  const l=load('leads').find(x=>x.id===id);if(!l)return;
+  if(!confirm(`Convert "${l.name}" to an Account + Contact?`))return;
+  const accList=load('accounts');
+  const newAcc={id:uid(),name:l.company||l.name,type:'Other',email:l.email||'',phone:l.phone||'',city:'',website:'',tier:'Standard',notes:`Converted from lead. ${l.notes||''}`.trim(),createdAt:today()};
+  accList.push(newAcc);save('accounts',accList);
+  const ctList=load('contacts');
+  ctList.push({id:uid(),accountId:newAcc.id,name:l.name,email:l.email||'',phone:l.phone||'',role:'',notes:'',isPrimary:true,createdAt:today()});
+  save('contacts',ctList);
+  const leads=load('leads');const i=leads.findIndex(x=>x.id===id);
+  if(i>-1){leads[i].status='Won';save('leads',leads);}
+  closeModal();nav('accounts');alert(`Converted! Account "${newAcc.name}" created.`);
+}
+function openLeadDetail(id){
+  const l=load('leads').find(x=>x.id===id);if(!l)return;
+  document.getElementById('dp-title').textContent=l.name;
+  document.getElementById('dp-body').innerHTML=`
+    <div class="dp-section">
+      <div style="margin-bottom:12px"><span class="badge ${stageBadge(l.status)}">${l.status}</span></div>
+      <div class="dp-field"><span class="fl">Company</span><span class="fv">${esc(l.company||'—')}</span></div>
+      <div class="dp-field"><span class="fl">Email</span><span class="fv">${l.email?`<a href="mailto:${esc(l.email)}" class="link">${esc(l.email)}</a>`:'—'}</span></div>
+      <div class="dp-field"><span class="fl">Phone</span><span class="fv">${esc(l.phone||'—')}</span></div>
+      <div class="dp-field"><span class="fl">Source</span><span class="fv">${esc(l.source||'—')}</span></div>
+      <div class="dp-field"><span class="fl">Est. Value</span><span class="fv" style="font-weight:700;color:var(--accent)">${l.value?nzd(l.value):'—'}</span></div>
+      <div class="dp-field"><span class="fl">Created</span><span class="fv">${fmt(l.createdAt)}</span></div>
+      ${l.notes?`<div style="margin-top:10px;background:var(--g50);padding:10px;border-radius:8px;font-size:13px;color:var(--g600)">${esc(l.notes)}</div>`:''}
+    </div>`;
+  document.getElementById('dp-actions').innerHTML=`
+    <button class="btn btn-outline btn-sm" onclick="closeDP();openEditLead('${id}')">Edit</button>
+    <button class="btn btn-blue btn-sm" onclick="convertLead('${id}')">Convert to Account</button>`;
+  document.getElementById('dp').classList.add('open');
+}
+
+// ============================================================
+// ACCOUNTS
+// ============================================================
+let accSearch='';
+function renderAccounts(el,ac){
+  ac.innerHTML=`<div class="search-bar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+    <input placeholder="Search accounts…" value="${esc(accSearch)}" oninput="accSearch=this.value;renderAccounts(document.getElementById('content'),document.getElementById('topbar-actions'))"></div>
+    <button class="btn btn-primary" onclick="openAddAccount()">+ New Account</button>`;
+  const accounts=load('accounts').filter(a=>a.name.toLowerCase().includes(accSearch.toLowerCase())||esc(a.city||'').toLowerCase().includes(accSearch.toLowerCase()));
+  const cts=load('contacts'),ords=load('orders');
+  el.innerHTML=`<div class="table-wrap"><table>
+    <thead><tr><th>Account</th><th>Type</th><th>City</th><th>Tier</th><th>Contacts</th><th>Orders</th><th>Actions</th></tr></thead>
+    <tbody>${accounts.length===0?`<tr class="empty-row"><td colspan="7">No accounts found</td></tr>`:accounts.map(a=>{
+      const cc=cts.filter(x=>x.accountId===a.id).length;
+      const oc=ords.filter(x=>x.accountId===a.id&&!['Delivered','Cancelled'].includes(x.status)).length;
+      const tierColor={Gold:'b-yellow',Silver:'b-gray',Standard:'b-gray'}[a.tier]||'b-gray';
+      return `<tr>
+        <td><div style="display:flex;align-items:center;gap:10px">
+          <div class="avatar" style="background:${avatarColor(a.name)}">${initials(a.name)}</div>
+          <div><div class="link" onclick="openAccountDetail('${a.id}')">${esc(a.name)}</div><div style="font-size:11px;color:var(--g400)">${esc(a.email||'')}</div></div>
+        </div></td>
+        <td><span class="badge b-gray">${esc(a.type||'—')}</span></td>
+        <td>${esc(a.city||'—')}</td>
+        <td><span class="badge ${tierColor}">${esc(a.tier||'Standard')}</span></td>
+        <td>${cc}</td>
+        <td>${oc>0?`<span class="badge b-orange">${oc} open</span>`:'—'}</td>
+        <td><div class="actions">
+          <button class="btn btn-outline btn-sm" onclick="openEditAccount('${a.id}')">Edit</button>
+          <button class="btn btn-danger btn-sm" onclick="deleteAccount('${a.id}')">×</button>
+        </div></td>
+      </tr>`;
+    }).join('')}</tbody></table></div>`;
+}
+function accountForm(a){
+  return `<div class="form-row"><div class="form-group"><label>Account Name *</label><input name="name" value="${esc(a.name||'')}" required></div><div class="form-group"><label>Type</label><select name="type">${ACCOUNT_TYPES.map(t=>`<option${t===a.type?' selected':''}>${t}</option>`).join('')}</select></div></div>
+    <div class="form-row"><div class="form-group"><label>Email</label><input name="email" type="email" value="${esc(a.email||'')}"></div><div class="form-group"><label>Phone</label><input name="phone" value="${esc(a.phone||'')}"></div></div>
+    <div class="form-row"><div class="form-group"><label>City</label><input name="city" value="${esc(a.city||'')}"></div><div class="form-group"><label>Website</label><input name="website" value="${esc(a.website||'')}"></div></div>
+    <div class="form-row"><div class="form-group"><label>Tier</label><select name="tier"><option${(a.tier||'')==='Standard'?' selected':''}>Standard</option><option${(a.tier||'')==='Silver'?' selected':''}>Silver</option><option${(a.tier||'')==='Gold'?' selected':''}>Gold</option></select></div></div>
+    <div class="form-group"><label>Notes</label><textarea name="notes">${esc(a.notes||'')}</textarea></div>`;
+}
+function openAddAccount(){showModal(`<div class="modal-header"><h3>New Account</h3><button class="modal-close" onclick="closeModal()">✕</button></div><form onsubmit="saveAccount(event)">${accountForm({})}<div class="modal-footer"><button type="button" class="btn btn-outline" onclick="closeModal()">Cancel</button><button type="submit" class="btn btn-primary">Save</button></div></form>`);}
+function openEditAccount(id){const a=load('accounts').find(x=>x.id===id);if(!a)return;showModal(`<div class="modal-header"><h3>Edit Account</h3><button class="modal-close" onclick="closeModal()">✕</button></div><form onsubmit="saveAccount(event,'${id}')">${accountForm(a)}<div class="modal-footer"><button type="button" class="btn btn-outline" onclick="closeModal()">Cancel</button><button type="submit" class="btn btn-primary">Save</button></div></form>`);}
+function saveAccount(e,id){
+  e.preventDefault();const obj=Object.fromEntries(new FormData(e.target));
+  const list=load('accounts');
+  if(id){const i=list.findIndex(a=>a.id===id);if(i>-1)list[i]={...list[i],...obj};}
+  else list.push({id:uid(),...obj,createdAt:today()});
+  save('accounts',list);closeModal();render(currentPage);
+}
+function deleteAccount(id){
+  if(!confirm('Delete account and all related contacts and orders?'))return;
+  save('accounts',load('accounts').filter(a=>a.id!==id));
+  save('contacts',load('contacts').filter(c=>c.accountId!==id));
+  save('orders',load('orders').filter(o=>o.accountId!==id));
+  render(currentPage);
+}
+function openAccountDetail(id){
+  const a=load('accounts').find(x=>x.id===id);if(!a)return;
+  const cts=load('contacts').filter(x=>x.accountId===id);
+  const ords=load('orders').filter(x=>x.accountId===id);
+  const totalVal=ords.filter(o=>o.status==='Delivered').reduce((s,o)=>s+Number(o.total||0),0);
+  document.getElementById('dp-title').textContent=a.name;
+  document.getElementById('dp-body').innerHTML=`
+    <div class="dp-section">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px">
+        <div class="avatar" style="background:${avatarColor(a.name)};width:44px;height:44px;font-size:14px">${initials(a.name)}</div>
+        <div><div style="font-weight:700;font-size:15px">${esc(a.name)}</div><div style="font-size:12px;color:var(--g500)">${esc(a.type||'')} · ${esc(a.city||'')}</div></div>
+      </div>
+      <div class="dp-field"><span class="fl">Email</span><span class="fv">${a.email?`<a href="mailto:${esc(a.email)}" class="link">${esc(a.email)}</a>`:'—'}</span></div>
+      <div class="dp-field"><span class="fl">Phone</span><span class="fv">${esc(a.phone||'—')}</span></div>
+      <div class="dp-field"><span class="fl">Tier</span><span class="fv"><span class="badge ${({Gold:'b-yellow',Silver:'b-gray',Standard:'b-gray'}[a.tier]||'b-gray')}">${esc(a.tier||'Standard')}</span></span></div>
+      <div class="dp-field"><span class="fl">Total Revenue</span><span class="fv" style="font-weight:700;color:var(--accent)">${nzd(totalVal)}</span></div>
+      ${a.notes?`<div style="margin-top:8px;font-size:13px;color:var(--g600);background:var(--g50);padding:8px;border-radius:6px">${esc(a.notes)}</div>`:''}
+    </div>
+    <div class="dp-section">
+      <div class="dp-section-title">Contacts (${cts.length})</div>
+      ${cts.length===0?'<p style="font-size:13px;color:var(--g400)">None</p>':cts.map(c=>`
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
+        <div class="avatar" style="background:${avatarColor(c.name)};width:28px;height:28px;font-size:10px">${initials(c.name)}</div>
+        <div><div style="font-size:13px;font-weight:500">${esc(c.name)}</div><div style="font-size:11px;color:var(--g400)">${esc(c.role||'')}${c.email?' · '+c.email:''}</div></div>
+      </div>`).join('')}
+    </div>
+    <div class="dp-section">
+      <div class="dp-section-title">Orders (${ords.length})</div>
+      ${ords.length===0?'<p style="font-size:13px;color:var(--g400)">None</p>':ords.map(o=>`
+      <div style="background:var(--g50);border-radius:6px;padding:8px 10px;margin-bottom:6px;cursor:pointer" onclick="closeDP();openOrderDetail('${o.id}')">
+        <div style="display:flex;align-items:center;justify-content:space-between">
+          <span style="font-size:13px;font-weight:600">${esc(o.orderNumber)}</span>
+          <span class="badge ${stageBadge(o.status)}">${o.status}</span>
+        </div>
+        <div style="font-size:13px;font-weight:700;color:var(--accent);margin-top:4px">${nzd(o.total)}</div>
+        <div style="font-size:11px;color:var(--g400)">${esc(o.decoration||'')}</div>
+      </div>`).join('')}
+    </div>`;
+  document.getElementById('dp-actions').innerHTML=`
+    <button class="btn btn-outline btn-sm" onclick="closeDP();openEditAccount('${id}')">Edit Account</button>
+    <button class="btn btn-primary btn-sm" onclick="closeDP();openAddOrder('${id}')">+ New Order</button>`;
+  document.getElementById('dp').classList.add('open');
+}
+
+// ============================================================
+// CONTACTS
+// ============================================================
+let ctSearch='';
+function renderContacts(el,ac){
+  const accounts=load('accounts');
+  ac.innerHTML=`<div class="search-bar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+    <input placeholder="Search contacts…" value="${esc(ctSearch)}" oninput="ctSearch=this.value;renderContacts(document.getElementById('content'),document.getElementById('topbar-actions'))"></div>
+    <button class="btn btn-primary" onclick="openAddContact()">+ New Contact</button>`;
+  const contacts=load('contacts').filter(c=>c.name.toLowerCase().includes(ctSearch.toLowerCase())||(c.email||'').toLowerCase().includes(ctSearch.toLowerCase()));
+  el.innerHTML=`<div class="table-wrap"><table>
+    <thead><tr><th>Name</th><th>Account</th><th>Role</th><th>Email</th><th>Phone</th><th>Actions</th></tr></thead>
+    <tbody>${contacts.length===0?`<tr class="empty-row"><td colspan="6">No contacts found</td></tr>`:contacts.map(c=>{
+      const acc=accounts.find(x=>x.id===c.accountId);
+      return `<tr>
+        <td><div style="display:flex;align-items:center;gap:10px">
+          <div class="avatar" style="background:${avatarColor(c.name)}">${initials(c.name)}</div>
+          <span class="link" onclick="openContactDetail('${c.id}')">${esc(c.name)}</span>
+        </div></td>
+        <td>${acc?`<span class="link" onclick="openAccountDetail('${acc.id}')">${esc(acc.name)}</span>`:'—'}</td>
+        <td>${esc(c.role||'—')}</td>
+        <td>${c.email?`<a href="mailto:${esc(c.email)}" class="link">${esc(c.email)}</a>`:'—'}</td>
+        <td>${esc(c.phone||'—')}</td>
+        <td><div class="actions">
+          <button class="btn btn-outline btn-sm" onclick="openEditContact('${c.id}')">Edit</button>
+          <button class="btn btn-outline btn-sm" onclick="logActivityFor('${c.id}','${esc(c.name)}')">+ Log</button>
+          <button class="btn btn-danger btn-sm" onclick="deleteContact('${c.id}')">×</button>
+        </div></td>
+      </tr>`;
+    }).join('')}</tbody></table></div>`;
+}
+function contactForm(c,accounts){
+  return `<div class="form-row"><div class="form-group"><label>Full Name *</label><input name="name" value="${esc(c.name||'')}" required></div><div class="form-group"><label>Account</label><select name="accountId"><option value="">— Select —</option>${accounts.map(a=>`<option value="${a.id}"${a.id===c.accountId?' selected':''}>${esc(a.name)}</option>`).join('')}</select></div></div>
+    <div class="form-row"><div class="form-group"><label>Role / Title</label><input name="role" value="${esc(c.role||'')}"></div><div class="form-group"><label>Email</label><input name="email" type="email" value="${esc(c.email||'')}"></div></div>
+    <div class="form-group"><label>Phone</label><input name="phone" value="${esc(c.phone||'')}"></div>
+    <div class="form-group"><label>Notes</label><textarea name="notes">${esc(c.notes||'')}</textarea></div>`;
+}
+function openAddContact(){const acc=load('accounts');showModal(`<div class="modal-header"><h3>New Contact</h3><button class="modal-close" onclick="closeModal()">✕</button></div><form onsubmit="saveContact(event)">${contactForm({},acc)}<div class="modal-footer"><button type="button" class="btn btn-outline" onclick="closeModal()">Cancel</button><button type="submit" class="btn btn-primary">Save</button></div></form>`);}
+function openEditContact(id){const c=load('contacts').find(x=>x.id===id);const acc=load('accounts');if(!c)return;showModal(`<div class="modal-header"><h3>Edit Contact</h3><button class="modal-close" onclick="closeModal()">✕</button></div><form onsubmit="saveContact(event,'${id}')">${contactForm(c,acc)}<div class="modal-footer"><button type="button" class="btn btn-outline" onclick="closeModal()">Cancel</button><button type="submit" class="btn btn-primary">Save</button></div></form>`);}
+function saveContact(e,id){
+  e.preventDefault();const obj=Object.fromEntries(new FormData(e.target));
+  const list=load('contacts');
+  if(id){const i=list.findIndex(c=>c.id===id);if(i>-1)list[i]={...list[i],...obj};}
+  else list.push({id:uid(),...obj,isPrimary:false,createdAt:today()});
+  save('contacts',list);closeModal();render(currentPage);
+}
+function deleteContact(id){if(!confirm('Delete contact?'))return;save('contacts',load('contacts').filter(c=>c.id!==id));render(currentPage);}
+function openContactDetail(id){
+  const c=load('contacts').find(x=>x.id===id);if(!c)return;
+  const acc=load('accounts').find(x=>x.id===c.accountId);
+  const acts=[...load('activities').filter(x=>x.relatedId===id)].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,5);
+  const tasks=load('tasks').filter(x=>x.relatedId===id&&!x.completed);
+  document.getElementById('dp-title').textContent=c.name;
+  document.getElementById('dp-body').innerHTML=`
+    <div class="dp-section">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px">
+        <div class="avatar" style="background:${avatarColor(c.name)};width:44px;height:44px;font-size:14px">${initials(c.name)}</div>
+        <div><div style="font-weight:700;font-size:15px">${esc(c.name)}</div><div style="font-size:12px;color:var(--g500)">${esc(c.role||'')}${acc?' @ '+acc.name:''}</div></div>
+      </div>
+      <div class="dp-field"><span class="fl">Email</span><span class="fv">${c.email?`<a href="mailto:${esc(c.email)}" class="link">${esc(c.email)}</a>`:'—'}</span></div>
+      <div class="dp-field"><span class="fl">Phone</span><span class="fv">${esc(c.phone||'—')}</span></div>
+      ${c.notes?`<div style="margin-top:8px;font-size:13px;color:var(--g600);background:var(--g50);padding:8px;border-radius:6px">${esc(c.notes)}</div>`:''}
+    </div>
+    <div class="dp-section">
+      <div class="dp-section-title">Open Tasks (${tasks.length})</div>
+      ${tasks.length===0?'<p style="font-size:13px;color:var(--g400)">None</p>':tasks.map(t=>`
+      <div class="task-item"><div class="pdot p${t.priority[0]}"></div><div class="task-body"><div class="task-title">${esc(t.title)}</div><div class="task-meta">${fmt(t.dueDate)}</div></div></div>`).join('')}
+    </div>
+    <div class="dp-section">
+      <div class="dp-section-title">Recent Activity</div>
+      ${acts.length===0?'<p style="font-size:13px;color:var(--g400)">None logged</p>':acts.map(a=>`
+      <div class="act-item"><div class="act-icon" style="background:var(--g100)">${actIcon(a.type)}</div>
+      <div class="act-content"><div class="act-text">${esc(a.description)}</div><div class="act-meta">${fmt(a.date)}</div></div></div>`).join('')}
+    </div>`;
+  document.getElementById('dp-actions').innerHTML=`
+    <button class="btn btn-outline btn-sm" onclick="closeDP();openEditContact('${id}')">Edit</button>
+    <button class="btn btn-outline btn-sm" onclick="closeDP();logActivityFor('${id}','${esc(c.name)}')">+ Log Activity</button>`;
+  document.getElementById('dp').classList.add('open');
+}
+
+// ============================================================
+// ORDERS / QUOTES
+// ============================================================
+let orderFilter='all';
+function orderNum(){const ords=load('orders');const n=ords.length+1;return 'BT-'+String(n).padStart(4,'0');}
+function renderOrders(el,ac){
+  ac.innerHTML=`<div class="filter-tabs">${['all',...ORDER_STAGES].map(s=>`<div class="filter-tab ${orderFilter===s?'active':''}" onclick="orderFilter='${s}';renderOrders(document.getElementById('content'),document.getElementById('topbar-actions'))">${s==='all'?'All':s}</div>`).join('')}</div>
+    <button class="btn btn-primary" onclick="openAddOrder('')">+ New Order</button>`;
+  let orders=load('orders');
+  if(orderFilter!=='all') orders=orders.filter(o=>o.status===orderFilter);
+  orders=[...orders].sort((a,b)=>b.createdAt.localeCompare(a.createdAt));
+  const accounts=load('accounts'),contacts=load('contacts');
+  el.innerHTML=`<div class="table-wrap"><table>
+    <thead><tr><th>Order #</th><th>Account</th><th>Decoration</th><th>Status</th><th>Total (NZD)</th><th>Required</th><th>Actions</th></tr></thead>
+    <tbody>${orders.length===0?`<tr class="empty-row"><td colspan="7">No orders found</td></tr>`:orders.map(o=>{
+      const acc=accounts.find(x=>x.id===o.accountId);
+      return `<tr>
+        <td><span class="link" onclick="openOrderDetail('${o.id}')">${esc(o.orderNumber)}</span></td>
+        <td>${acc?`<span class="link" onclick="openAccountDetail('${acc.id}')">${esc(acc.name)}</span>`:'—'}</td>
+        <td><span class="badge b-gray" style="font-size:10px">${esc(o.decoration||'—')}</span></td>
+        <td><span class="badge ${stageBadge(o.status)}">${esc(o.status)}</span></td>
+        <td style="font-weight:700;color:var(--accent)">${nzd(o.total)}</td>
+        <td>${fmt(o.requiredDate)}</td>
+        <td><div class="actions">
+          <button class="btn btn-outline btn-sm" onclick="openEditOrder('${o.id}')">Edit</button>
+          <button class="btn btn-outline btn-sm" onclick="openMoveOrder('${o.id}')">Move Stage</button>
+          <button class="btn btn-danger btn-sm" onclick="deleteOrder('${o.id}')">×</button>
+        </div></td>
+      </tr>`;
+    }).join('')}</tbody></table></div>`;
+}
+function orderForm(o,accounts,contacts){
+  const itemsStr=o.items?JSON.stringify(o.items):'[]';
+  return `<div class="form-row"><div class="form-group"><label>Account</label><select name="accountId">${accounts.map(a=>`<option value="${a.id}"${a.id===o.accountId?' selected':''}>${esc(a.name)}</option>`).join('')}</select></div><div class="form-group"><label>Contact</label><select name="contactId"><option value="">— None —</option>${contacts.map(c=>`<option value="${c.id}"${c.id===o.contactId?' selected':''}>${esc(c.name)}</option>`).join('')}</select></div></div>
+    <div class="form-row"><div class="form-group"><label>Status</label><select name="status">${ORDER_STAGES.map(s=>`<option${s===o.status?' selected':''}>${s}</option>`).join('')}</select></div><div class="form-group"><label>Required By</label><input name="requiredDate" type="date" value="${esc(o.requiredDate||'')}"></div></div>
+    <div class="section-divider">What's being ordered</div>
+    <div class="form-group"><label>Items Description (product, colour, sizes, qty)</label><textarea name="itemsDesc" placeholder="e.g. AS Colour 5001 Tee — Black — S×12, M×24, L×12, XL×6 (54 units)">${esc(o.itemsDesc||'')}</textarea></div>
+    <div class="form-row"><div class="form-group"><label>Total Value (NZ$) *</label><input name="total" type="number" min="0" step="0.01" value="${esc(o.total||'')}" required></div><div class="form-group"><label>Decoration Type</label><select name="decoration">${DECORATION.map(d=>`<option${d===o.decoration?' selected':''}>${d}</option>`).join('')}</select></div></div>
+    <div class="form-group"><label>Print / Decoration Notes</label><textarea name="printNotes" placeholder="Artwork details, colours, placement, etc.">${esc(o.printNotes||'')}</textarea></div>
+    <div class="form-group"><label>Internal Notes</label><textarea name="notes">${esc(o.notes||'')}</textarea></div>`;
+}
+function openAddOrder(preAccId){
+  const accounts=load('accounts'),contacts=load('contacts');
+  const defaults={accountId:preAccId||'',status:'Quote',decoration:'Blank (no decoration)'};
+  const num=orderNum();
+  showModal(`<div class="modal-header"><h3>New Order / Quote <small style="color:var(--g400);font-size:13px;margin-left:8px">${num}</small></h3><button class="modal-close" onclick="closeModal()">✕</button></div>
+    <form onsubmit="saveOrder(event,'','${num}')">${orderForm(defaults,accounts,contacts)}
+    <div class="modal-footer"><button type="button" class="btn btn-outline" onclick="closeModal()">Cancel</button><button type="submit" class="btn btn-primary">Save Order</button></div></form>`);
+}
+function openEditOrder(id){
+  const o=load('orders').find(x=>x.id===id);if(!o)return;
+  const accounts=load('accounts'),contacts=load('contacts');
+  showModal(`<div class="modal-header"><h3>Edit Order ${esc(o.orderNumber)}</h3><button class="modal-close" onclick="closeModal()">✕</button></div>
+    <form onsubmit="saveOrder(event,'${id}','')">${orderForm(o,accounts,contacts)}
+    <div class="modal-footer"><button type="button" class="btn btn-outline" onclick="closeModal()">Cancel</button><button type="submit" class="btn btn-primary">Save Changes</button></div></form>`);
+}
+function saveOrder(e,id,num){
+  e.preventDefault();const obj=Object.fromEntries(new FormData(e.target));
+  const list=load('orders');
+  if(id){const i=list.findIndex(o=>o.id===id);if(i>-1)list[i]={...list[i],...obj};}
+  else list.push({id:uid(),...obj,orderNumber:num,createdAt:today()});
+  save('orders',list);closeModal();render(currentPage);
+}
+function openMoveOrder(id){
+  const o=load('orders').find(x=>x.id===id);if(!o)return;
+  showModal(`<div class="modal-header"><h3>Move ${esc(o.orderNumber)}</h3><button class="modal-close" onclick="closeModal()">✕</button></div>
+    <div style="margin-bottom:20px">
+      <div style="margin-bottom:12px;font-size:13px;color:var(--g600)">Current status: <span class="badge ${stageBadge(o.status)}">${o.status}</span></div>
+      <div class="form-group"><label>New Status</label><select id="new-stage">${ORDER_STAGES.map(s=>`<option${s===o.status?' selected':''}>${s}</option>`).join('')}</select></div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-outline" onclick="closeModal()">Cancel</button><button class="btn btn-primary" onclick="doMoveOrder('${id}',document.getElementById('new-stage').value)">Move</button></div>`);
+}
+function doMoveOrder(id,status){
+  const list=load('orders');const i=list.findIndex(o=>o.id===id);
+  if(i>-1){list[i].status=status;save('orders',list);}
+  closeModal();render(currentPage);
+}
+function deleteOrder(id){if(!confirm('Delete this order?'))return;save('orders',load('orders').filter(o=>o.id!==id));render(currentPage);}
+function openOrderDetail(id){
+  const o=load('orders').find(x=>x.id===id);if(!o)return;
+  const acc=load('accounts').find(x=>x.id===o.accountId);
+  const ct=load('contacts').find(x=>x.id===o.contactId);
+  document.getElementById('dp-title').textContent=o.orderNumber;
+  document.getElementById('dp-body').innerHTML=`
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px">
+      <span class="badge ${stageBadge(o.status)}" style="font-size:12px">${o.status}</span>
+      <div style="font-size:24px;font-weight:800;color:var(--accent)">${nzd(o.total)}</div>
+    </div>
+    <div class="dp-section">
+      <div class="dp-section-title">Order Details</div>
+      <div class="dp-field"><span class="fl">Account</span><span class="fv">${acc?esc(acc.name):'—'}</span></div>
+      <div class="dp-field"><span class="fl">Contact</span><span class="fv">${ct?esc(ct.name):'—'}</span></div>
+      <div class="dp-field"><span class="fl">Decoration</span><span class="fv">${esc(o.decoration||'—')}</span></div>
+      <div class="dp-field"><span class="fl">Required By</span><span class="fv">${fmt(o.requiredDate)}</span></div>
+      <div class="dp-field"><span class="fl">Created</span><span class="fv">${fmt(o.createdAt)}</span></div>
+    </div>
+    ${o.itemsDesc?`<div class="dp-section"><div class="dp-section-title">Items</div><div style="font-size:13px;color:var(--g700);background:var(--g50);padding:10px;border-radius:6px;white-space:pre-wrap">${esc(o.itemsDesc)}</div></div>`:''}
+    ${o.printNotes?`<div class="dp-section"><div class="dp-section-title">Print / Decoration Notes</div><div style="font-size:13px;color:var(--g700);background:#fffbeb;border:1px solid #fef08a;padding:10px;border-radius:6px;white-space:pre-wrap">${esc(o.printNotes)}</div></div>`:''}
+    ${o.notes?`<div class="dp-section"><div class="dp-section-title">Internal Notes</div><p style="font-size:13px;color:var(--g600)">${esc(o.notes)}</p></div>`:''}`;
+  document.getElementById('dp-actions').innerHTML=`
+    <button class="btn btn-outline btn-sm" onclick="closeDP();openEditOrder('${id}')">Edit</button>
+    <button class="btn btn-blue btn-sm" onclick="closeDP();openMoveOrder('${id}')">Move Stage</button>`;
+  document.getElementById('dp').classList.add('open');
+}
+
+// ============================================================
+// PRODUCTS
+// ============================================================
+let prodSearch='',prodCat='all';
+function renderProducts(el,ac){
+  ac.innerHTML=`<div class="search-bar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+    <input placeholder="Search products…" value="${esc(prodSearch)}" oninput="prodSearch=this.value;renderProducts(document.getElementById('content'),document.getElementById('topbar-actions'))"></div>
+    <button class="btn btn-primary" onclick="openAddProduct()">+ Add Product</button>`;
+  let prods=load('products').filter(p=>p.name.toLowerCase().includes(prodSearch.toLowerCase())||(p.brand||'').toLowerCase().includes(prodSearch.toLowerCase()));
+  el.innerHTML=`<div class="table-wrap"><table>
+    <thead><tr><th>Product</th><th>Brand</th><th>Style Code</th><th>Category</th><th>Colours</th><th>Wholesale</th><th>RRP</th><th>MOQ</th><th>Actions</th></tr></thead>
+    <tbody>${prods.length===0?`<tr class="empty-row"><td colspan="9">No products found</td></tr>`:prods.map(p=>`<tr>
+      <td><div><div style="font-weight:600;font-size:13px">${esc(p.name)}</div><div style="font-size:11px;color:var(--g400)">${esc(p.description||'')}</div></div></td>
+      <td><span class="badge b-gray">${esc(p.brand||'—')}</span></td>
+      <td style="font-family:monospace;font-size:12px;color:var(--g600)">${esc(p.styleCode||'—')}</td>
+      <td>${esc(p.category||'—')}</td>
+      <td style="font-size:12px;color:var(--g500);max-width:140px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(p.colors||'—')}</td>
+      <td style="font-weight:700;color:var(--accent)">${p.wholesalePrice?'NZ$'+p.wholesalePrice:'—'}</td>
+      <td style="color:var(--g500)">${p.rrp?'NZ$'+p.rrp:'—'}</td>
+      <td>${p.moq||'—'}</td>
+      <td><div class="actions">
+        <button class="btn btn-outline btn-sm" onclick="openEditProduct('${p.id}')">Edit</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteProduct('${p.id}')">×</button>
+      </div></td>
+    </tr>`).join('')}</tbody></table></div>`;
+}
+function productForm(p){
+  return `<div class="form-row"><div class="form-group"><label>Product Name *</label><input name="name" value="${esc(p.name||'')}" required></div><div class="form-group"><label>Brand</label><input name="brand" value="${esc(p.brand||'')}"></div></div>
+    <div class="form-row"><div class="form-group"><label>Style Code</label><input name="styleCode" value="${esc(p.styleCode||'')}"></div><div class="form-group"><label>Category</label><select name="category">${PRODUCT_CATS.map(c=>`<option${c===p.category?' selected':''}>${c}</option>`).join('')}</select></div></div>
+    <div class="form-group"><label>Colours Available</label><input name="colors" value="${esc(p.colors||'')}" placeholder="White, Black, Navy, Charcoal…"></div>
+    <div class="form-group"><label>Sizes Available</label><input name="sizes" value="${esc(p.sizes||'')}" placeholder="XS, S, M, L, XL, 2XL, 3XL"></div>
+    <div class="form-row3"><div class="form-group"><label>Wholesale Price (NZ$)</label><input name="wholesalePrice" type="number" step="0.01" value="${esc(p.wholesalePrice||'')}"></div><div class="form-group"><label>RRP (NZ$)</label><input name="rrp" type="number" step="0.01" value="${esc(p.rrp||'')}"></div><div class="form-group"><label>Min. Order Qty</label><input name="moq" type="number" value="${esc(p.moq||'')}"></div></div>
+    <div class="form-group"><label>Description / Notes</label><textarea name="description">${esc(p.description||'')}</textarea></div>`;
+}
+function openAddProduct(){showModal(`<div class="modal-header"><h3>Add Product</h3><button class="modal-close" onclick="closeModal()">✕</button></div><form onsubmit="saveProduct(event)">${productForm({})}<div class="modal-footer"><button type="button" class="btn btn-outline" onclick="closeModal()">Cancel</button><button type="submit" class="btn btn-primary">Save</button></div></form>`);}
+function openEditProduct(id){const p=load('products').find(x=>x.id===id);if(!p)return;showModal(`<div class="modal-header"><h3>Edit Product</h3><button class="modal-close" onclick="closeModal()">✕</button></div><form onsubmit="saveProduct(event,'${id}')">${productForm(p)}<div class="modal-footer"><button type="button" class="btn btn-outline" onclick="closeModal()">Cancel</button><button type="submit" class="btn btn-primary">Save</button></div></form>`);}
+function saveProduct(e,id){
+  e.preventDefault();const obj=Object.fromEntries(new FormData(e.target));
+  const list=load('products');
+  if(id){const i=list.findIndex(p=>p.id===id);if(i>-1)list[i]={...list[i],...obj};}
+  else list.push({id:uid(),...obj,active:true,createdAt:today()});
+  save('products',list);closeModal();render(currentPage);
+}
+function deleteProduct(id){if(!confirm('Delete this product?'))return;save('products',load('products').filter(p=>p.id!==id));render(currentPage);}
+
+// ============================================================
+// TASKS
+// ============================================================
+let taskFilter='open';
+function renderTasks(el,ac){
+  ac.innerHTML=`<div class="filter-tabs">
+    ${['open','all','done'].map(f=>`<div class="filter-tab ${taskFilter===f?'active':''}" onclick="taskFilter='${f}';render('tasks')">${f.charAt(0).toUpperCase()+f.slice(1)}</div>`).join('')}
+  </div><button class="btn btn-primary" onclick="openAddTask()">+ Add Task</button>`;
+  let tasks=load('tasks');
+  if(taskFilter==='open') tasks=tasks.filter(t=>!t.completed);
+  else if(taskFilter==='done') tasks=tasks.filter(t=>t.completed);
+  tasks.sort((a,b)=>a.completed!==b.completed?a.completed?1:-1:(a.dueDate||'9').localeCompare(b.dueDate||'9'));
+  el.innerHTML=`<div class="table-wrap" style="padding:6px 20px">
+    ${tasks.length===0?'<div class="no-data"><div class="nd-icon">✅</div><p>All tasks done!</p></div>':tasks.map(t=>{
+      const od=!t.completed&&t.dueDate&&t.dueDate<today();
+      return `<div class="task-item">
+        <div class="task-check"><input type="checkbox" ${t.completed?'checked':''} onchange="toggleTask('${t.id}',this.checked)"></div>
+        <div class="pdot p${t.priority[0]}"></div>
+        <div class="task-body">
+          <div class="task-title ${t.completed?'done':''}">${esc(t.title)}</div>
+          <div class="task-meta ${od?'overdue':''}">${t.relatedName?esc(t.relatedName)+' · ':''}${t.dueDate?fmt(t.dueDate):'No date'}${od?' — OVERDUE':''} · <span class="badge b-gray" style="font-size:10px">${t.priority}</span></div>
+        </div>
+        <div class="actions">
+          <button class="btn btn-outline btn-sm" onclick="openEditTask('${t.id}')">Edit</button>
+          <button class="btn btn-danger btn-sm" onclick="deleteTask('${t.id}')">×</button>
+        </div>
+      </div>`;
+    }).join('')}
+  </div>`;
+}
+function openAddTask(){
+  const contacts=load('contacts');
+  showModal(`<div class="modal-header"><h3>New Task</h3><button class="modal-close" onclick="closeModal()">✕</button></div>
+    <form onsubmit="saveTask(event)">
+      <div class="form-group"><label>Task *</label><input name="title" required placeholder="What needs to be done?"></div>
+      <div class="form-row"><div class="form-group"><label>Due Date</label><input name="dueDate" type="date"></div><div class="form-group"><label>Priority</label><select name="priority"><option value="high">High</option><option value="medium" selected>Medium</option><option value="low">Low</option></select></div></div>
+      <div class="form-group"><label>Linked Contact</label><select name="relatedId"><option value="">— None —</option>${contacts.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('')}</select></div>
+      <div class="modal-footer"><button type="button" class="btn btn-outline" onclick="closeModal()">Cancel</button><button type="submit" class="btn btn-primary">Save</button></div>
+    </form>`);
+}
+function saveTask(e,id){
+  e.preventDefault();const obj=Object.fromEntries(new FormData(e.target));
+  const sel=e.target.querySelector('[name=relatedId]');
+  obj.relatedName=sel&&sel.value?sel.options[sel.selectedIndex].text:'';
+  obj.relatedType='contact';
+  const list=load('tasks');
+  if(id){const i=list.findIndex(t=>t.id===id);if(i>-1)list[i]={...list[i],...obj};}
+  else list.push({id:uid(),...obj,completed:false,createdAt:today()});
+  save('tasks',list);closeModal();render(currentPage);
+}
+function openEditTask(id){
+  const t=load('tasks').find(x=>x.id===id);const contacts=load('contacts');if(!t)return;
+  showModal(`<div class="modal-header"><h3>Edit Task</h3><button class="modal-close" onclick="closeModal()">✕</button></div>
+    <form onsubmit="saveTask(event,'${id}')">
+      <div class="form-group"><label>Task *</label><input name="title" value="${esc(t.title)}" required></div>
+      <div class="form-row"><div class="form-group"><label>Due Date</label><input name="dueDate" type="date" value="${esc(t.dueDate||'')}"></div><div class="form-group"><label>Priority</label><select name="priority"><option value="high"${t.priority==='high'?' selected':''}>High</option><option value="medium"${t.priority==='medium'?' selected':''}>Medium</option><option value="low"${t.priority==='low'?' selected':''}>Low</option></select></div></div>
+      <div class="form-group"><label>Linked Contact</label><select name="relatedId"><option value="">— None —</option>${contacts.map(c=>`<option value="${c.id}"${c.id===t.relatedId?' selected':''}>${esc(c.name)}</option>`).join('')}</select></div>
+      <div class="modal-footer"><button type="button" class="btn btn-outline" onclick="closeModal()">Cancel</button><button type="submit" class="btn btn-primary">Save</button></div>
+    </form>`);
+}
+function toggleTask(id,checked){
+  const list=load('tasks');const i=list.findIndex(t=>t.id===id);
+  if(i>-1){list[i].completed=checked;save('tasks',list);}
+  updateBadge();
+}
+function deleteTask(id){if(!confirm('Delete?'))return;save('tasks',load('tasks').filter(t=>t.id!==id));render(currentPage);}
+
+// ============================================================
+// ACTIVITY
+// ============================================================
+function renderActivity(el,ac){
+  ac.innerHTML=`<button class="btn btn-primary" onclick="logActivityFor('','')">+ Log Activity</button>`;
+  const acts=[...load('activities')].sort((a,b)=>b.date.localeCompare(a.date));
+  el.innerHTML=`<div style="max-width:700px">
+    ${acts.length===0?'<div class="no-data"><div class="nd-icon">📋</div><p>No activity logged yet</p></div>':acts.map(a=>`
+    <div style="display:flex;gap:14px;margin-bottom:16px">
+      <div style="display:flex;flex-direction:column;align-items:center">
+        <div class="act-icon" style="background:var(--g100);width:36px;height:36px;font-size:16px">${actIcon(a.type)}</div>
+        <div style="flex:1;width:2px;background:var(--g200);margin-top:6px;min-height:20px"></div>
+      </div>
+      <div style="flex:1;background:#fff;border:1px solid var(--g200);border-radius:8px;padding:12px 16px">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px">
+          <span class="badge b-gray" style="text-transform:capitalize">${a.type}</span>
+          ${a.relatedName?`<span style="font-size:12px;color:var(--g500)">${esc(a.relatedName)}</span>`:''}
+          <span style="font-size:12px;color:var(--g400);margin-left:auto">${fmt(a.date)}</span>
+        </div>
+        <div style="font-size:13px;color:var(--g700)">${esc(a.description)}</div>
+        <button class="btn btn-danger btn-xs" style="margin-top:8px" onclick="deleteActivity('${a.id}')">Delete</button>
+      </div>
+    </div>`).join('')}
+  </div>`;
+}
+function logActivityFor(contactId,contactName){
+  const contacts=load('contacts');
+  showModal(`<div class="modal-header"><h3>Log Activity</h3><button class="modal-close" onclick="closeModal()">✕</button></div>
+    <form onsubmit="saveActivity(event)">
+      <div class="form-row"><div class="form-group"><label>Type</label><select name="type"><option value="call">📞 Call</option><option value="email">✉️ Email</option><option value="meeting">🤝 Meeting</option><option value="note">📝 Note</option><option value="sample">🎽 Sample Sent</option><option value="other">📌 Other</option></select></div><div class="form-group"><label>Date</label><input name="date" type="date" value="${today()}"></div></div>
+      <div class="form-group"><label>Contact</label><select name="relatedId"><option value="">— None —</option>${contacts.map(c=>`<option value="${c.id}"${c.id===contactId?' selected':''}>${esc(c.name)}</option>`).join('')}</select></div>
+      <div class="form-group"><label>Description *</label><textarea name="description" required placeholder="What happened? Key points?"></textarea></div>
+      <div class="modal-footer"><button type="button" class="btn btn-outline" onclick="closeModal()">Cancel</button><button type="submit" class="btn btn-primary">Save</button></div>
+    </form>`);
+}
+function saveActivity(e){
+  e.preventDefault();const obj=Object.fromEntries(new FormData(e.target));
+  const sel=e.target.querySelector('[name=relatedId]');
+  obj.relatedName=sel&&sel.value?sel.options[sel.selectedIndex].text:'';
+  obj.relatedType='contact';
+  const list=load('activities');
+  list.push({id:uid(),...obj,date:new Date(obj.date).toISOString()});
+  save('activities',list);closeModal();render(currentPage);
+}
+function deleteActivity(id){if(!confirm('Delete?'))return;save('activities',load('activities').filter(a=>a.id!==id));render(currentPage);}
+
+// ============================================================
+// MODAL / DETAIL PANEL
+// ============================================================
+function showModal(html){document.getElementById('modal-inner').innerHTML=html;document.getElementById('modal').style.display='flex';}
+function closeModal(e){if(e&&e.target!==document.getElementById('modal'))return;document.getElementById('modal').style.display='none';}
+function closeDP(){document.getElementById('dp').classList.remove('open');}
+
+// ============================================================
+// INIT
+// ============================================================
+seedIfEmpty();
+render('dashboard');
+</script>
+</body>
+</html>
